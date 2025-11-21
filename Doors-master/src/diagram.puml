@@ -1,0 +1,71 @@
+@startuml
+title Sistema de control de puertas - Patrón Chain of Responsibility
+
+' ===== CLASES PRINCIPALES =====
+class Door {
+    - id : String
+    - codeHandler : CodeHandler
+    - numTrials : int
+    - locked : boolean
+    + Door(id : String, ch : CodeHandler)
+    + resetState() : void
+    + incrementNumTrials() : void
+    + getNumTrials() : int
+    + isLocked() : boolean
+    + lock() : void
+    + getId() : String
+    + open() : void
+    + setCodeHandler(ch : CodeHandler) : void
+    + processCode(code : String) : void
+}
+
+abstract class CodeHandler {
+    # nextHandler : CodeHandler
+    + CodeHandler(nextHandler : CodeHandler)
+    + handleCode(code : String, door : Door) : void
+}
+
+' ===== HANDLERS CONCRETOS =====
+class Open {
+    - codeOpen : String
+    + Open(code : String, nextHandler : CodeHandler)
+    + handleCode(code : String, door : Door) : void
+}
+
+class FireAlarm {
+    - codeFireAlarm : String
+    + FireAlarm(code : String, nextHandler : CodeHandler)
+    + handleCode(code : String, door : Door) : void
+}
+
+class Unlock {
+    - codeUnlock : String
+    + Unlock(code : String, nextHandler : CodeHandler)
+    + handleCode(code : String, door : Door) : void
+}
+
+class Lock {
+    - MAX_TRIALS : int
+    + Lock(nextHandler : CodeHandler)
+    + handleCode(code : String, door : Door) : void
+}
+
+class Log {
+    + Log(nextHandler : CodeHandler)
+    + handleCode(code : String, door : Door) : void
+}
+
+class Client {
+    + main(args : String[]) : void
+}
+
+' ===== RELACIONES =====
+Door --> CodeHandler : usa →
+CodeHandler <|-- Open
+CodeHandler <|-- FireAlarm
+CodeHandler <|-- Unlock
+CodeHandler <|-- Lock
+CodeHandler <|-- Log
+Client --> Door
+
+@enduml
